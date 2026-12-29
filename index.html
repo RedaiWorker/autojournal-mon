@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Отчет монтажника</title>
+  <style>
+    :root {
+      --bg-page: #0d0f12;
+      --bg-card: #181b20;
+      --bg-input: #22262e;
+      --border: #2f3542;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-green: #10b981;
+      --accent-green-hover: #059669;
+      --accent-red: #ef4444;
+      --accent-blue: #3b82f6;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .net-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .net-badge.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 16px;
+      font-family: inherit;
+      padding: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    input.error, textarea.error {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+
+    .pin-input {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      padding: 13px 38px 13px 10px;
+    }
+
+    input[type="date"] {
+      color-scheme: dark;
+      padding: 13px 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input.addr-field {
+      padding-right: 44px;
+    }
+
+    .icon-btn {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #333945;
+      color: var(--text-muted);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:active {
+      background: #475061;
+      color: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      line-height: 1.45;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.1s, background-color 0.2s;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-voice {
+      background-color: #262b36;
+      color: var(--text-main);
+      border: 1.5px solid #3a4152;
+    }
+
+    .btn-voice.recording {
+      background-color: rgba(239, 68, 68, 0.2);
+      border-color: var(--accent-red);
+      color: #fca5a5;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .btn-submit {
+      background-color: var(--accent-green);
+      color: #052e16;
+      font-size: 17px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    .btn-retry {
+      background-color: #262b36;
+      color: var(--accent-blue);
+      border: 1px solid #3a4152;
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    .voice-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: -8px;
+    }
+
+    .alert-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1.5px solid var(--accent-red);
+      color: #fca5a5;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .toast-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 15, 18, 0.92);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .toast-overlay.show {
+      display: flex;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .toast-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      color: #052e16;
+      font-size: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 0 35px rgba(16, 185, 129, 0.5);
+    }
+
+    .toast-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .toast-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 300px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item.item-error {
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .badge-sent {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+    }
+
+    .badge-pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .badge-error {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .history-addr {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .history-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-err-msg {
+      font-size: 12px;
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    .empty-history {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <h1>📋 Отчет бригады</h1>
+      <div id="netBadge" class="net-badge">● Онлайн</div>
+    </div>
+
+    <div id="globalAlert" class="alert-banner"></div>
+
+    <div class="card">
+      <div class="row-2col">
+        <div class="field">
+          <label for="pinInput">ПИН-код</label>
+          <div class="input-wrap">
+            <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off">
+            <button type="button" class="icon-btn" id="togglePinBtn" title="Показать/скрыть ПИН">👁️</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="dateInput">Дата работ</label>
+          <input type="date" id="dateInput">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="addressInput">Адрес объекта</label>
+        <div class="input-wrap">
+          <input type="text" id="addressInput" class="addr-field" placeholder="Улица, дом, квартира / объект">
+          <button type="button" class="icon-btn" id="clearAddrBtn" title="Очистить адрес">✕</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reportInput">Выполненные работы</label>
+        <textarea id="reportInput" placeholder="Надиктуйте голосом или напишите: например, 1 этап 20, трасса 6/9 4 метра, открывали шлагбаум пол часа..."></textarea>
+      </div>
+
+      <button type="button" class="btn btn-voice" id="voiceBtn">
+        <span>🎤</span> <span id="voiceBtnText">НАДИКТОВАТЬ ГОЛОСОМ</span>
+      </button>
+      <div class="voice-hint" id="voiceHint">Нажмите, продиктуйте работы, затем нажмите снова</div>
+
+      <button type="button" class="btn btn-submit" id="submitBtn">
+        <span>✅</span> <span>ОТПРАВИТЬ ОТЧЕТ</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="history-header">
+        <div class="history-title">Журнал на телефоне</div>
+      </div>
+      <button type="button" class="btn btn-retry" id="retryBtn">🔄 Повторить отправку неотправленных</button>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="toast-overlay" id="toastOverlay">
+    <div class="toast-circle">✓</div>
+    <div class="toast-title">Инфо принято!</div>
+    <div class="toast-sub">Отчет сохранен на телефоне и передается в таблицу</div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ВСТАВЬТЕ СЮДА СВОЮ ССЫЛКУ ИЗ GOOGLE APPS SCRIPT (заканчивается на /exec)
+    // =========================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/library/d/1eWKlv2EPIH77pgycaoqqrKNDgmUvFwOhk0uNN9aMDo1TBCWyWRqzLJV9/8';
+
+    const STORAGE_PIN_KEY = 'montazh_brigade_pin';
+    const STORAGE_QUEUE_KEY = 'montazh_reports_queue_v2';
+
+    const pinInput = document.getElementById('pinInput');
+    const togglePinBtn = document.getElementById('togglePinBtn');
+    const dateInput = document.getElementById('dateInput');
+    const addressInput = document.getElementById('addressInput');
+    const clearAddrBtn = document.getElementById('clearAddrBtn');
+    const reportInput = document.getElementById('reportInput');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const voiceBtnText = document.getElementById('voiceBtnText');
+    const voiceHint = document.getElementById('voiceHint');
+    const submitBtn = document.getElementById('submitBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const historyList = document.getElementById('historyList');
+    const toastOverlay = document.getElementById('toastOverlay');
+    const netBadge = document.getElementById('netBadge');
+    const globalAlert = document.getElementById('globalAlert');
+
+    let isSending = false;
+
+    function init() {
+      const savedPin = localStorage.getItem(STORAGE_PIN_KEY);
+      if (savedPin) pinInput.value = savedPin;
+
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+      updateNetworkStatus();
+      renderHistory();
+      processQueue();
+    }
+
+    togglePinBtn.addEventListener('click', () => {
+      if (pinInput.type === 'password') {
+        pinInput.type = 'text';
+        togglePinBtn.textContent = '🙈';
+      } else {
+        pinInput.type = 'password';
+        togglePinBtn.textContent = '👁️';
+      }
+    });
+
+    pinInput.addEventListener('input', () => {
+      pinInput.classList.remove('error');
+      globalAlert.classList.remove('show');
+      const val = pinInput.value.replace(/\D/g, '').slice(0, 4);
+      pinInput.value = val;
+      if (val.length === 4) {
+        localStorage.setItem(STORAGE_PIN_KEY, val);
+        // Если были отчеты с ошибкой ПИНа, обновляем в них ПИН на новый исправленный
+        const queue = getQueue();
+        let updated = false;
+        queue.forEach(item => {
+          if (item.status === 'pin_error') {
+            item.pin = val;
+            item.status = 'pending';
+            item.errorMsg = '';
+            updated = true;
+          }
+        });
+        if (updated) {
+          saveQueue(queue);
+          renderHistory();
+        }
+      }
+    });
+
+    reportInput.addEventListener('input', () => {
+      reportInput.classList.remove('error');
+    });
+
+    clearAddrBtn.addEventListener('click', () => {
+      addressInput.value = '';
+      addressInput.focus();
+    });
+
+    function updateNetworkStatus() {
+      if (navigator.onLine) {
+        netBadge.textContent = '● Онлайн';
+        netBadge.classList.remove('offline');
+      } else {
+        netBadge.textContent = '● Офлайн (в кэш)';
+        netBadge.classList.add('offline');
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateNetworkStatus();
+      processQueue();
+    });
+    window.addEventListener('offline', updateNetworkStatus);
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ru-RU';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceBtn.classList.add('recording');
+        voiceBtnText.textContent = 'ИДЕТ ЗАПИСЬ... НАЖМИТЕ СТОП';
+        voiceHint.textContent = 'Говорите четко. Текст добавится в поле выше.';
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript + ' ';
+          }
+        }
+        if (finalTranscript.trim()) {
+          const current = reportInput.value.trim();
+          reportInput.value = current ? (current + ' ' + finalTranscript.trim()) : finalTranscript.trim();
+          reportInput.classList.remove('error');
+        }
+      };
+
+      recognition.onerror = (event) => {
+        stopRecordingUI();
+        if (event.error === 'not-allowed') {
+          voiceHint.textContent = 'Доступ к микрофону запрещен в браузере';
+        } else {
+          voiceHint.textContent = 'Запись остановлена (' + event.error + ')';
+        }
+      };
+
+      recognition.onend = () => {
+        stopRecordingUI();
+      };
+
+      voiceBtn.addEventListener('click', () => {
+        if (isRecording) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (e) {
+            recognition.stop();
+          }
+        }
+      });
+    } else {
+      voiceBtn.style.display = 'none';
+      voiceHint.textContent = 'Голосовой ввод не поддерживается этим браузером — используйте клавиатуру';
+    }
+
+    function stopRecordingUI() {
+      isRecording = false;
+      voiceBtn.classList.remove('recording');
+      voiceBtnText.textContent = 'НАДИКТОВАТЬ ГОЛОСОМ';
+    }
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveQueue(queue) {
+      localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(queue.slice(0, 50)));
+    }
+
+    submitBtn.addEventListener('click', () => {
+      if (isRecording && recognition) {
+        recognition.stop();
+      }
+
+      const pin = pinInput.value.trim();
+      const date = dateInput.value;
+      const address = addressInput.value.trim();
+      const report = reportInput.value.trim();
+
+      let hasError = false;
+      if (pin.length !== 4) {
+        pinInput.classList.add('error');
+        hasError = true;
+      }
+      if (!report) {
+        reportInput.classList.add('error');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      localStorage.setItem(STORAGE_PIN_KEY, pin);
+      pinInput.type = 'password';
+      togglePinBtn.textContent = '👁️';
+
+      const now = new Date();
+      const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+      const item = {
+        id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        pin: pin,
+        date: date,
+        address: address || 'Без адреса',
+        report: report,
+        createdAt: timeStr,
+        status: 'pending',
+        brigadeName: '',
+        errorMsg: ''
+      };
+
+      const queue = getQueue();
+      queue.unshift(item);
+      saveQueue(queue);
+
+      toastOverlay.classList.add('show');
+      setTimeout(() => {
+        toastOverlay.classList.remove('show');
+      }, 1800);
+
+      addressInput.value = '';
+      reportInput.value = '';
+
+      renderHistory();
+      processQueue();
+    });
+
+    async function processQueue() {
+      if (isSending) return;
+      if (!SCRIPT_URL || SCRIPT_URL.includes('ВСТАВЬ_СЮДА')) return;
+      if (!navigator.onLine) return;
+
+      const queue = getQueue();
+      const pendingItems = queue.filter(item => item.status === 'pending');
+      if (pendingItems.length === 0) return;
+
+      isSending = true;
+
+      for (const item of pendingItems) {
+        try {
+          // Отправляем БЕЗ mode: 'no-cors' с типом text/plain, чтобы прочитать реальный ответ от Google
+          const response = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(item)
+          });
+
+          const resData = await response.json();
+          const freshQueue = getQueue();
+          const idx = freshQueue.findIndex(x => x.id === item.id);
+
+          if (idx !== -1) {
+            if (resData.status === 'ok') {
+              freshQueue[idx].status = 'sent';
+              freshQueue[idx].brigadeName = resData.brigade || '';
+              freshQueue[idx].errorMsg = '';
+              globalAlert.classList.remove('show');
+            } else {
+              // Если неверный ПИН — помечаем красным и просим исправить цифры
+              freshQueue[idx].status = (resData.code === 'INVALID_PIN') ? 'pin_error' : 'pending';
+              freshQueue[idx].errorMsg = resData.message || 'Ошибка проверки';
+              if (resData.code === 'INVALID_PIN') {
+                pinInput.classList.add('error');
+                globalAlert.textContent = '⚠️ ' + resData.message + ' Введите верный ПИН выше и нажмите «Повторить отправку».';
+                globalAlert.classList.add('show');
+              } else if (resData.code === 'RATE_LIMITED') {
+                globalAlert.textContent = '⛔ ' + resData.message;
+                globalAlert.classList.add('show');
+              }
+            }
+            saveQueue(freshQueue);
+            renderHistory();
+          }
+        } catch (err) {
+          // Если пропал интернет во время запроса — оставляем status: 'pending' до следующей попытки
+          console.warn('Сетевой сбой, повтор позже:', err);
+        }
+      }
+
+      isSending = false;
+    }
+
+    retryBtn.addEventListener('click', () => {
+      // Если пользователь поправил ПИН и нажал повторить — переводим pin_error обратно в очередь
+      const currentPin = pinInput.value.trim();
+      if (currentPin.length === 4) {
+        const queue = getQueue();
+        queue.forEach(item => {
+          if (item.status === 'pin_error') {
+            item.pin = currentPin;
+            item.status = 'pending';
+            item.errorMsg = '';
+          }
+        });
+        saveQueue(queue);
+        renderHistory();
+      }
+
+      retryBtn.textContent = '⏳ Проверяем отправку...';
+      processQueue().finally(() => {
+        setTimeout(() => {
+          retryBtn.textContent = '🔄 Повторить отправку неотправленных';
+        }, 800);
+      });
+    });
+
+    setInterval(processQueue, 90000);
+
+    function renderHistory() {
+      const queue = getQueue();
+      if (queue.length === 0) {
+        historyList.innerHTML = '<div class="empty-history">Пока нет отправленных отчетов с этого устройства</div>';
+        return;
+      }
+
+      historyList.innerHTML = queue.slice(0, 15).map(item => {
+        let badge = '';
+        let cardClass = 'history-item';
+
+        if (item.status === 'sent') {
+          const label = item.brigadeName ? `🟢 Принято (${escapeHtml(item.brigadeName)})` : '🟢 В таблице';
+          badge = `<span class="badge badge-sent">${label}</span>`;
+        } else if (item.status === 'pin_error') {
+          badge = `<span class="badge badge-error">🔴 Неверный ПИН</span>`;
+          cardClass += ' item-error';
+        } else {
+          badge = `<span class="badge badge-pending">🟡 В очереди</span>`;
+        }
+
+        const errLine = item.errorMsg
+          ? `<div class="history-err-msg">${escapeHtml(item.errorMsg)}</div>`
+          : '';
+
+        return `
+          <div class="${cardClass}">
+            <div class="history-top">
+              <span>${item.date} в ${item.createdAt}</span>
+              ${badge}
+            </div>
+            <div class="history-addr">${escapeHtml(item.address)}</div>
+            <div class="history-text">${escapeHtml(item.report)}</div>
+            ${errLine}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
